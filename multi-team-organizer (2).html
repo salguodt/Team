@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Team Organization System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
+            color: white;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #ff6600;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #ff6600;
+            margin-bottom: 10px;
+        }
+
+        /* Team Selector */
+        .team-selector-bar {
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .team-selector-bar label {
+            font-weight: bold;
+            color: #ff6600;
+            font-size: 18px;
+        }
+
+        .team-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            background: #0a0a0a;
+            border: 2px solid #ff6600;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .team-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .workout-type-selector {
+            background: rgba(255, 102, 0, 0.1);
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .workout-type-btn {
+            padding: 15px 30px;
+            background: rgba(255, 102, 0, 0.2);
+            border: 2px solid #ff6600;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .workout-type-btn:hover {
+            background: rgba(255, 102, 0, 0.3);
+        }
+
+        .workout-type-btn.active {
+            background: #ff6600;
+            transform: scale(1.05);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Sidebar - Athlete Management */
+        .sidebar {
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #ff6600;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ff6600;
+            padding-bottom: 10px;
+        }
+
+        .add-athlete-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .add-athlete-form input {
+            padding: 10px;
+            border: 2px solid #ff6600;
+            border-radius: 5px;
+            background: #0a0a0a;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #ff6600;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff8800;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .athlete-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .athlete-item {
+            background: rgba(255, 102, 0, 0.1);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border: 1px solid #ff6600;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .athlete-item:hover {
+            background: rgba(255, 102, 0, 0.2);
+        }
+
+        .athlete-item.dragging {
+            opacity: 0.5;
+        }
+
+        .athlete-name {
+            font-weight: bold;
+        }
+
+        .athlete-group {
+            font-size: 12px;
+            color: #ff6600;
+        }
+
+        .remove-btn {
+            background: #f44336;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .group-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .group-badge {
+            padding: 5px 15px;
+            background: rgba(255, 102, 0, 0.2);
+            border: 2px solid #ff6600;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .group-badge.active {
+            background: #ff6600;
+            color: white;
+        }
+
+        /* Main Area - Station Grid */
+        .station-area {
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .station-container {
+            margin-bottom: 30px;
+        }
+
+        .station-header {
+            font-size: 24px;
+            color: #ff6600;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 102, 0, 0.1);
+            border-radius: 5px;
+            border: 2px solid #ff6600;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .station-card {
+            background: #2d2d2d;
+            border: 2px solid #ff6600;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 150px;
+        }
+
+        .station-card.drop-target {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .station-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ff6600;
+        }
+
+        .station-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .group-selector {
+            padding: 5px;
+            background: #0a0a0a;
+            border: 1px solid #ff6600;
+            border-radius: 3px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .station-athletes {
+            min-height: 80px;
+        }
+
+        .station-athlete {
+            background: rgba(255, 102, 0, 0.2);
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-station-btn {
+            background: transparent;
+            border: none;
+            color: #f44336;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 5px;
+        }
+
+        .clear-station-btn:hover {
+            color: #ff6666;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 18px;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 102, 0, 0.1);
+            border: 2px solid #ff6600;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        .empty-station-indicator {
+            color: #666;
+            font-style: italic;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border: 2px solid #ff6600;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #ff6600;
+            margin-bottom: 20px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #0a0a0a;
+            border: 2px solid #ff6600;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff6600;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff8800;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>🏋️ MULTI-TEAM ORGANIZATION SYSTEM 🏋️</h1>
+            <div style="font-size: 18px; color: #ff6600; margin-top: 10px; font-weight: bold;" id="workout-type-indicator">
+                Current: Weightroom (18 Racks)
+            </div>
+        </div>
+
+        <!-- Team Selector -->
+        <div class="team-selector-bar">
+            <label>📋 Active Team:</label>
+            <select class="team-select" id="team-select" onchange="switchTeam()">
+                <option value="">-- Select Team --</option>
+            </select>
+            <div class="team-actions">
+                <button class="btn btn-secondary" onclick="showNewTeamModal()">+ New Team</button>
+                <button class="btn btn-info" onclick="showRenameTeamModal()">✏️ Rename</button>
+                <button class="btn btn-danger" onclick="deleteCurrentTeam()">🗑️ Delete</button>
+            </div>
+        </div>
+
+        <!-- Workout Type Selector -->
+        <div class="workout-type-selector">
+            <button class="workout-type-btn active" onclick="switchWorkoutType('weightroom')">
+                🏋️ WEIGHTROOM<br><span style="font-size: 12px;">(18 Racks / 3 Stations)</span>
+            </button>
+            <button class="workout-type-btn" onclick="switchWorkoutType('turf')">
+                🏃 TURF<br><span style="font-size: 12px;">(10-12 Stations)</span>
+            </button>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar - Athlete Management -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="section-title">📋 Add Athletes</div>
+                    <div class="add-athlete-form">
+                        <input type="text" id="athlete-name-input" placeholder="Athlete Name" />
+                        <input type="number" id="athlete-group-input" placeholder="Group # (1-20)" min="1" max="20" value="1" />
+                        <button class="btn btn-primary" onclick="addAthlete()">+ Add Athlete</button>
+                    </div>
+                    <div class="bulk-actions">
+                        <button class="btn btn-secondary" style="flex: 1; font-size: 12px;" onclick="importRoster()">📥 Import CSV</button>
+                        <button class="btn btn-secondary" style="flex: 1; font-size: 12px;" onclick="exportRoster()">📤 Export</button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="section-title">👥 Athlete Roster</div>
+                    <div class="group-filter" id="group-filter">
+                        <div class="group-badge active" onclick="filterByGroup('all')">All</div>
+                    </div>
+                    <div class="athlete-list" id="athlete-list">
+                        <div class="empty-station-indicator">No athletes added yet</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <button class="btn btn-danger" style="width: 100%;" onclick="clearAllAssignments()">🗑️ Clear All Assignments</button>
+                </div>
+            </div>
+
+            <!-- Main Area - Station Grid -->
+            <div class="station-area">
+                <div class="stats-panel">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-athletes">0</div>
+                        <div class="stat-label">Total Athletes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="assigned-athletes">0</div>
+                        <div class="stat-label">Assigned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="unassigned-athletes">0</div>
+                        <div class="stat-label">Unassigned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="active-stations">0</div>
+                        <div class="stat-label" id="active-stations-label">Active Stations</div>
+                    </div>
+                </div>
+
+                <div id="stations-container">
+                    <!-- Stations will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-row">
+                <button class="btn btn-secondary btn-large" onclick="autoAssignByGroup()">🎯 Auto-Assign by Groups</button>
+                <button class="btn btn-primary btn-large" onclick="saveAssignments()">💾 Save Assignments</button>
+                <button class="btn btn-primary btn-large" onclick="proceedToWorkout()">▶️ Proceed to Workout Timer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Team Modal -->
+    <div class="modal" id="new-team-modal">
+        <div class="modal-content">
+            <div class="modal-title">Create New Team</div>
+            <input type="text" class="modal-input" id="new-team-name" placeholder="Team Name (e.g., 'Monday 5am', 'High School Girls')">
+            <div class="modal-buttons">
+                <button class="btn btn-primary" style="flex: 1;" onclick="createNewTeam()">Create</button>
+                <button class="btn btn-danger" style="flex: 1;" onclick="closeModal('new-team-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Team Modal -->
+    <div class="modal" id="rename-team-modal">
+        <div class="modal-content">
+            <div class="modal-title">Rename Team</div>
+            <input type="text" class="modal-input" id="rename-team-name" placeholder="New Team Name">
+            <div class="modal-buttons">
+                <button class="btn btn-primary" style="flex: 1;" onclick="renameTeam()">Rename</button>
+                <button class="btn btn-danger" style="flex: 1;" onclick="closeModal('rename-team-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Switch Workout Type Confirmation Modal -->
+    <div class="modal" id="switch-workout-modal">
+        <div class="modal-content">
+            <div class="modal-title">Switch Workout Type?</div>
+            <p style="color: #ccc; margin-bottom: 20px;">
+                Switch to <span id="switch-target-name" style="color: #ff6600; font-weight: bold;"></span>?
+                <br><br>
+                <strong style="color: #4caf50;">✓ Note:</strong> Your assignments for both workout types are saved separately and will be preserved.
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" style="flex: 1;" onclick="confirmWorkoutSwitch()">Switch</button>
+                <button class="btn btn-danger" style="flex: 1;" onclick="closeModal('switch-workout-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structures
+        let teams = {}; // { teamId: { name, athletes, weightroomAssignments, turfAssignments, workoutType } }
+        let currentTeamId = null;
+        let currentWorkoutType = 'weightroom'; // 'weightroom' or 'turf'
+        let currentFilter = 'all';
+
+        // Configuration
+        const workoutConfigs = {
+            weightroom: {
+                totalStations: 18,
+                stationGroups: [
+                    { name: 'STATION 1 - Racks 1-6', start: 1, end: 6 },
+                    { name: 'STATION 2 - Racks 7-12', start: 7, end: 12 },
+                    { name: 'STATION 3 - Racks 13-18', start: 13, end: 18 }
+                ],
+                stationLabel: 'Rack'
+            },
+            turf: {
+                totalStations: 10,
+                stationGroups: [
+                    { name: 'TURF STATIONS', start: 1, end: 10 }
+                ],
+                stationLabel: 'Station'
+            }
+        };
+
+        // Initialize
+        function initialize() {
+            console.log('Starting initialization...');
+            
+            loadTeams();
+            console.log('Teams loaded:', Object.keys(teams).length);
+            
+            initializeTeamSelector();
+            console.log('Team selector initialized');
+            
+            if (Object.keys(teams).length === 0) {
+                // Create default team
+                console.log('Creating default team');
+                const defaultTeamId = 'team_' + Date.now();
+                teams[defaultTeamId] = {
+                    name: 'Default Team',
+                    athletes: [],
+                    weightroomAssignments: {},
+                    turfAssignments: {},
+                    workoutType: 'weightroom'
+                };
+                currentTeamId = defaultTeamId;
+                saveTeams();
+            } else {
+                // Load first team
+                currentTeamId = Object.keys(teams)[0];
+                console.log('Loading team:', currentTeamId);
+            }
+            
+            updateTeamSelector();
+            console.log('Team selector updated');
+            
+            loadCurrentTeam();
+            console.log('Initialization complete');
+        }
+
+        function initializeTeamSelector() {
+            const select = document.getElementById('team-select');
+            if (!select) {
+                console.error('team-select element not found');
+                return;
+            }
+            select.innerHTML = '<option value="">-- Select Team --</option>';
+            
+            Object.keys(teams).forEach(teamId => {
+                const option = document.createElement('option');
+                option.value = teamId;
+                option.textContent = teams[teamId].name;
+                select.appendChild(option);
+            });
+            
+            if (currentTeamId) {
+                select.value = currentTeamId;
+            }
+        }
+
+        function updateTeamSelector() {
+            initializeTeamSelector();
+        }
+
+        // Team Management
+        function showNewTeamModal() {
+            document.getElementById('new-team-name').value = '';
+            document.getElementById('new-team-modal').classList.add('active');
+        }
+
+        function showRenameTeamModal() {
+            if (!currentTeamId) {
+                alert('Please select a team first');
+                return;
+            }
+            document.getElementById('rename-team-name').value = teams[currentTeamId].name;
+            document.getElementById('rename-team-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function createNewTeam() {
+            const name = document.getElementById('new-team-name').value.trim();
+            if (!name) {
+                alert('Please enter a team name');
+                return;
+            }
+
+            const teamId = 'team_' + Date.now();
+            teams[teamId] = {
+                name: name,
+                athletes: [],
+                weightroomAssignments: {},
+                turfAssignments: {},
+                workoutType: 'weightroom'
+            };
+
+            currentTeamId = teamId;
+            saveTeams();
+            updateTeamSelector();
+            loadCurrentTeam();
+            closeModal('new-team-modal');
+        }
+
+        function renameTeam() {
+            if (!currentTeamId) return;
+            
+            const name = document.getElementById('rename-team-name').value.trim();
+            if (!name) {
+                alert('Please enter a team name');
+                return;
+            }
+
+            teams[currentTeamId].name = name;
+            saveTeams();
+            updateTeamSelector();
+            closeModal('rename-team-modal');
+        }
+
+        function deleteCurrentTeam() {
+            if (!currentTeamId) {
+                alert('Please select a team first');
+                return;
+            }
+
+            if (!confirm(`Delete team "${teams[currentTeamId].name}"?`)) {
+                return;
+            }
+
+            delete teams[currentTeamId];
+            
+            const remainingTeams = Object.keys(teams);
+            if (remainingTeams.length > 0) {
+                currentTeamId = remainingTeams[0];
+            } else {
+                // Create new default team
+                const defaultTeamId = 'team_' + Date.now();
+                teams[defaultTeamId] = {
+                    name: 'Default Team',
+                    athletes: [],
+                    weightroomAssignments: {},
+                    turfAssignments: {},
+                    workoutType: 'weightroom'
+                };
+                currentTeamId = defaultTeamId;
+            }
+
+            saveTeams();
+            updateTeamSelector();
+            loadCurrentTeam();
+        }
+
+        function switchTeam() {
+            const select = document.getElementById('team-select');
+            const teamId = select.value;
+            
+            if (!teamId || teamId === currentTeamId) return;
+
+            // Save current team first
+            saveCurrentTeam();
+            
+            currentTeamId = teamId;
+            loadCurrentTeam();
+        }
+
+        function saveCurrentTeam() {
+            if (!currentTeamId) return;
+            
+            teams[currentTeamId].athletes = getCurrentAthletes();
+            
+            // Save assignments to the correct property based on current workout type
+            if (currentWorkoutType === 'weightroom') {
+                teams[currentTeamId].weightroomAssignments = getCurrentAssignments();
+            } else {
+                teams[currentTeamId].turfAssignments = getCurrentAssignments();
+            }
+            
+            teams[currentTeamId].workoutType = currentWorkoutType;
+            saveTeams();
+        }
+
+        function loadCurrentTeam() {
+            if (!currentTeamId || !teams[currentTeamId]) return;
+
+            const team = teams[currentTeamId];
+            
+            // Migrate old 'racks' to 'weightroom'
+            if (team.workoutType === 'racks') {
+                team.workoutType = 'weightroom';
+            }
+            
+            // Migrate old 'assignments' to separate weightroom/turf assignments
+            if (team.assignments && !team.weightroomAssignments && !team.turfAssignments) {
+                team.weightroomAssignments = team.assignments;
+                team.turfAssignments = {};
+                delete team.assignments;
+            }
+            
+            // Ensure both assignment types exist
+            if (!team.weightroomAssignments) team.weightroomAssignments = {};
+            if (!team.turfAssignments) team.turfAssignments = {};
+            
+            currentWorkoutType = team.workoutType || 'weightroom';
+            
+            // Validate workout type exists in config
+            if (!workoutConfigs[currentWorkoutType]) {
+                console.warn(`Invalid workout type: ${currentWorkoutType}, defaulting to weightroom`);
+                currentWorkoutType = 'weightroom';
+                team.workoutType = 'weightroom';
+            }
+            
+            // Update workout type indicator
+            updateWorkoutTypeIndicator();
+            
+            // Update workout type buttons
+            document.querySelectorAll('.workout-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeButton = document.querySelector(`.workout-type-btn[onclick*="${currentWorkoutType}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            // Load athletes
+            loadAthletes(team.athletes);
+            
+            // Load the correct assignments based on current workout type
+            const assignmentsToLoad = currentWorkoutType === 'weightroom' 
+                ? team.weightroomAssignments 
+                : team.turfAssignments;
+            
+            loadAssignments(assignmentsToLoad);
+            
+            // Rebuild stations
+            buildStations();
+        }
+        
+        function updateWorkoutTypeIndicator() {
+            const indicator = document.getElementById('workout-type-indicator');
+            if (indicator) {
+                const text = currentWorkoutType === 'weightroom' 
+                    ? 'Current: Weightroom (18 Racks / 3 Stations)' 
+                    : 'Current: Turf (10 Stations)';
+                indicator.textContent = text;
+            }
+        }
+
+        function getCurrentAthletes() {
+            return athletes.slice();
+        }
+
+        function getCurrentAssignments() {
+            return JSON.parse(JSON.stringify(stationAssignments));
+        }
+
+        function loadAthletes(athleteData) {
+            athletes = athleteData || [];
+            updateAthleteList();
+            updateGroupFilter();
+            updateGroupSelectors();
+            updateStats();
+        }
+
+        function loadAssignments(assignmentData) {
+            stationAssignments = assignmentData || {};
+            
+            // Safety check - ensure currentWorkoutType is valid
+            if (!workoutConfigs[currentWorkoutType]) {
+                console.error(`Invalid workout type: ${currentWorkoutType}`);
+                currentWorkoutType = 'weightroom';
+            }
+            
+            const config = workoutConfigs[currentWorkoutType];
+            
+            // Ensure all stations exist
+            for (let i = 1; i <= config.totalStations; i++) {
+                if (!stationAssignments[i]) {
+                    stationAssignments[i] = [];
+                }
+            }
+            
+            // NOTE: Don't call updateAllStations here - stations may not be built yet
+            // They will be updated after buildStations() is called
+        }
+
+        // Workout Type Switching
+        let pendingWorkoutType = null;
+        
+        function switchWorkoutType(type) {
+            console.log('switchWorkoutType called with type:', type);
+            console.log('currentWorkoutType:', currentWorkoutType);
+            
+            if (type === currentWorkoutType) {
+                console.log('Type is already current, returning');
+                return;
+            }
+
+            const typeName = type === 'weightroom' ? 'Weightroom (18 Racks)' : 'Turf (10 Stations)';
+            console.log('Showing confirmation dialog for:', typeName);
+            
+            // Store pending type and show modal
+            pendingWorkoutType = type;
+            document.getElementById('switch-target-name').textContent = typeName;
+            document.getElementById('switch-workout-modal').classList.add('active');
+        }
+        
+        function confirmWorkoutSwitch() {
+            console.log('User confirmed, switching to:', pendingWorkoutType);
+            
+            const type = pendingWorkoutType;
+            const typeName = type === 'weightroom' ? 'Weightroom (18 Racks)' : 'Turf (10 Stations)';
+            
+            // Save current assignments before switching
+            saveCurrentTeam();
+            
+            currentWorkoutType = type;
+            
+            // Close modal
+            closeModal('switch-workout-modal');
+            
+            // Update buttons
+            document.querySelectorAll('.workout-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Find and activate the correct button
+            const targetButton = Array.from(document.querySelectorAll('.workout-type-btn')).find(btn => 
+                btn.getAttribute('onclick').includes(type)
+            );
+            console.log('Target button found:', !!targetButton);
+            if (targetButton) {
+                targetButton.classList.add('active');
+            }
+            
+            // Load assignments for the new workout type
+            const team = teams[currentTeamId];
+            const assignmentsToLoad = type === 'weightroom' 
+                ? (team.weightroomAssignments || {}) 
+                : (team.turfAssignments || {});
+            
+            console.log('Loading assignments for', type, ':', assignmentsToLoad);
+            loadAssignments(assignmentsToLoad);
+            
+            console.log('Calling buildStations...');
+            buildStations();
+            console.log('Calling updateStats...');
+            updateStats();
+            
+            // Save updated workout type
+            console.log('Saving current team...');
+            saveCurrentTeam();
+            
+            // Update indicator
+            updateWorkoutTypeIndicator();
+            
+            // Show success message
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4caf50;
+                color: white;
+                padding: 20px 30px;
+                border-radius: 8px;
+                font-weight: bold;
+                z-index: 10000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            `;
+            message.textContent = `✓ Switched to ${typeName}`;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.transition = 'opacity 0.3s';
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 2000);
+            
+            console.log('Switch complete');
+            pendingWorkoutType = null;
+        }
+
+        // Station Building
+        function buildStations() {
+            const container = document.getElementById('stations-container');
+            if (!container) {
+                console.error('stations-container element not found');
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            // Safety check - ensure currentWorkoutType is valid
+            if (!workoutConfigs[currentWorkoutType]) {
+                console.error(`Invalid workout type: ${currentWorkoutType}`);
+                currentWorkoutType = 'weightroom';
+            }
+            
+            const config = workoutConfigs[currentWorkoutType];
+            
+            // Initialize station assignments if empty
+            if (Object.keys(stationAssignments).length === 0) {
+                stationAssignments = {};
+                for (let i = 1; i <= config.totalStations; i++) {
+                    stationAssignments[i] = [];
+                }
+            }
+            
+            // Update label
+            const labelEl = document.getElementById('active-stations-label');
+            if (labelEl) {
+                labelEl.textContent = `Active ${config.stationLabel}s`;
+            }
+
+            config.stationGroups.forEach(group => {
+                const stationContainer = document.createElement('div');
+                stationContainer.className = 'station-container';
+                
+                const header = document.createElement('div');
+                header.className = 'station-header';
+                header.textContent = group.name;
+                stationContainer.appendChild(header);
+                
+                const grid = document.createElement('div');
+                grid.className = 'stations-grid';
+                
+                for (let i = group.start; i <= group.end; i++) {
+                    if (!stationAssignments[i]) {
+                        stationAssignments[i] = [];
+                    }
+                    const card = createStationCard(i, config.stationLabel);
+                    grid.appendChild(card);
+                }
+                
+                stationContainer.appendChild(grid);
+                container.appendChild(stationContainer);
+            });
+            
+            updateGroupSelectors();
+            
+            // NOW update all stations after they're created
+            updateAllStations();
+        }
+
+        function createStationCard(stationNumber, label) {
+            const card = document.createElement('div');
+            card.className = 'station-card';
+            card.id = `station-${stationNumber}`;
+            card.setAttribute('data-station', stationNumber);
+            
+            card.addEventListener('dragover', handleDragOver);
+            card.addEventListener('drop', handleDrop);
+            card.addEventListener('dragleave', handleDragLeave);
+
+            card.innerHTML = `
+                <div class="station-card-header">
+                    <div class="station-number">${label} ${stationNumber}</div>
+                    <select class="group-selector" onchange="assignGroupToStation(${stationNumber}, this.value)">
+                        <option value="">Assign Group...</option>
+                    </select>
+                </div>
+                <div class="station-athletes" id="station-${stationNumber}-athletes">
+                    <div class="empty-station-indicator">Empty</div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Athlete Management
+        let athletes = [];
+        let stationAssignments = {};
+
+        function addAthlete() {
+            const nameInput = document.getElementById('athlete-name-input');
+            const groupInput = document.getElementById('athlete-group-input');
+            
+            const name = nameInput.value.trim();
+            const group = parseInt(groupInput.value);
+
+            if (!name) {
+                alert('Please enter an athlete name');
+                return;
+            }
+
+            const athlete = {
+                id: Date.now(),
+                name: name,
+                group: group
+            };
+
+            athletes.push(athlete);
+            nameInput.value = '';
+            
+            updateAthleteList();
+            updateGroupFilter();
+            updateGroupSelectors();
+            updateStats();
+        }
+
+        function removeAthlete(athleteId) {
+            athletes = athletes.filter(a => a.id !== athleteId);
+            
+            Object.keys(stationAssignments).forEach(station => {
+                stationAssignments[station] = stationAssignments[station].filter(id => id !== athleteId);
+            });
+            
+            updateAthleteList();
+            updateGroupFilter();
+            updateAllStations();
+            updateStats();
+        }
+
+        function updateAthleteList() {
+            const container = document.getElementById('athlete-list');
+            if (!container) {
+                console.error('athlete-list element not found');
+                return;
+            }
+            
+            let filteredAthletes = athletes;
+            if (currentFilter !== 'all') {
+                filteredAthletes = athletes.filter(a => a.group === parseInt(currentFilter));
+            }
+
+            if (filteredAthletes.length === 0) {
+                container.innerHTML = '<div class="empty-station-indicator">No athletes in this filter</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            filteredAthletes.forEach(athlete => {
+                const item = document.createElement('div');
+                item.className = 'athlete-item';
+                item.draggable = true;
+                item.setAttribute('data-athlete-id', athlete.id);
+                
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+
+                const isAssigned = Object.values(stationAssignments).some(station => station.includes(athlete.id));
+                const assignedStation = isAssigned ? Object.keys(stationAssignments).find(station => stationAssignments[station].includes(athlete.id)) : null;
+
+                const config = workoutConfigs[currentWorkoutType];
+                item.innerHTML = `
+                    <div>
+                        <div class="athlete-name">${athlete.name}</div>
+                        <div class="athlete-group">Group ${athlete.group} ${isAssigned ? `• ${config.stationLabel} ${assignedStation}` : ''}</div>
+                    </div>
+                    <button class="remove-btn" onclick="removeAthlete(${athlete.id})">✕</button>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        function updateGroupFilter() {
+            const container = document.getElementById('group-filter');
+            if (!container) {
+                console.error('group-filter element not found');
+                return;
+            }
+            
+            const groups = [...new Set(athletes.map(a => a.group))].sort((a, b) => a - b);
+            
+            container.innerHTML = '<div class="group-badge active" onclick="filterByGroup(\'all\')">All</div>';
+            
+            groups.forEach(group => {
+                const badge = document.createElement('div');
+                badge.className = 'group-badge';
+                badge.textContent = `Group ${group}`;
+                badge.onclick = () => filterByGroup(group);
+                container.appendChild(badge);
+            });
+        }
+
+        function filterByGroup(group) {
+            currentFilter = group;
+            
+            document.querySelectorAll('.group-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            updateAthleteList();
+        }
+
+        function updateGroupSelectors() {
+            const groups = [...new Set(athletes.map(a => a.group))].sort((a, b) => a - b);
+            const config = workoutConfigs[currentWorkoutType];
+            
+            for (let i = 1; i <= config.totalStations; i++) {
+                const selector = document.querySelector(`#station-${i} .group-selector`);
+                if (selector) {
+                    const currentValue = selector.value;
+                    selector.innerHTML = '<option value="">Assign Group...</option>';
+                    groups.forEach(group => {
+                        const option = document.createElement('option');
+                        option.value = group;
+                        option.textContent = `Group ${group}`;
+                        selector.appendChild(option);
+                    });
+                    selector.value = currentValue;
+                }
+            }
+        }
+
+        // Drag and Drop
+        function handleDragStart(e) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('athleteId', e.target.getAttribute('data-athlete-id'));
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drop-target');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drop-target');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            const station = e.currentTarget;
+            station.classList.remove('drop-target');
+            
+            const athleteId = parseInt(e.dataTransfer.getData('athleteId'));
+            const stationNumber = parseInt(station.getAttribute('data-station'));
+            
+            Object.keys(stationAssignments).forEach(station => {
+                stationAssignments[station] = stationAssignments[station].filter(id => id !== athleteId);
+            });
+            
+            stationAssignments[stationNumber].push(athleteId);
+            
+            updateStation(stationNumber);
+            updateAthleteList();
+            updateStats();
+        }
+
+        // Station Display
+        function updateStation(stationNumber) {
+            const container = document.getElementById(`station-${stationNumber}-athletes`);
+            if (!container) {
+                console.warn(`Station ${stationNumber} container not found - station may not exist yet`);
+                return;
+            }
+            
+            const athleteIds = stationAssignments[stationNumber] || [];
+            
+            if (athleteIds.length === 0) {
+                container.innerHTML = '<div class="empty-station-indicator">Empty</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            athleteIds.forEach(athleteId => {
+                const athlete = athletes.find(a => a.id === athleteId);
+                if (athlete) {
+                    const item = document.createElement('div');
+                    item.className = 'station-athlete';
+                    item.innerHTML = `
+                        <span>${athlete.name} <span style="color: #ff6600; font-size: 12px;">(G${athlete.group})</span></span>
+                        <button class="clear-station-btn" onclick="removeAthleteFromStation(${stationNumber}, ${athleteId})">✕</button>
+                    `;
+                    container.appendChild(item);
+                }
+            });
+        }
+
+        function updateAllStations() {
+            const config = workoutConfigs[currentWorkoutType];
+            for (let i = 1; i <= config.totalStations; i++) {
+                updateStation(i);
+            }
+        }
+
+        function removeAthleteFromStation(stationNumber, athleteId) {
+            stationAssignments[stationNumber] = stationAssignments[stationNumber].filter(id => id !== athleteId);
+            updateStation(stationNumber);
+            updateAthleteList();
+            updateStats();
+        }
+
+        function assignGroupToStation(stationNumber, groupNumber) {
+            if (!groupNumber) return;
+            
+            const group = parseInt(groupNumber);
+            const groupAthletes = athletes.filter(a => a.group === group);
+            
+            stationAssignments[stationNumber] = [];
+            
+            groupAthletes.forEach(athlete => {
+                Object.keys(stationAssignments).forEach(station => {
+                    if (parseInt(station) !== stationNumber) {
+                        stationAssignments[station] = stationAssignments[station].filter(id => id !== athlete.id);
+                    }
+                });
+                stationAssignments[stationNumber].push(athlete.id);
+            });
+            
+            updateAllStations();
+            updateAthleteList();
+            updateStats();
+        }
+
+        function autoAssignByGroup() {
+            if (athletes.length === 0) {
+                alert('Please add athletes first');
+                return;
+            }
+
+            Object.keys(stationAssignments).forEach(station => {
+                stationAssignments[station] = [];
+            });
+
+            const groups = [...new Set(athletes.map(a => a.group))].sort((a, b) => a - b);
+            const config = workoutConfigs[currentWorkoutType];
+            
+            let currentStation = 1;
+            groups.forEach(group => {
+                if (currentStation > config.totalStations) return;
+                
+                const groupAthletes = athletes.filter(a => a.group === group);
+                groupAthletes.forEach(athlete => {
+                    stationAssignments[currentStation].push(athlete.id);
+                });
+                
+                currentStation++;
+            });
+
+            updateAllStations();
+            updateAthleteList();
+            updateStats();
+        }
+
+        function clearAllAssignments() {
+            if (!confirm('Clear all assignments?')) return;
+            
+            Object.keys(stationAssignments).forEach(station => {
+                stationAssignments[station] = [];
+            });
+            
+            updateAllStations();
+            updateAthleteList();
+            updateStats();
+        }
+
+        function updateStats() {
+            const total = athletes.length;
+            const assigned = athletes.filter(a => {
+                return Object.values(stationAssignments).some(station => station.includes(a.id));
+            }).length;
+            const unassigned = total - assigned;
+            const activeStations = Object.values(stationAssignments).filter(station => station.length > 0).length;
+
+            document.getElementById('total-athletes').textContent = total;
+            document.getElementById('assigned-athletes').textContent = assigned;
+            document.getElementById('unassigned-athletes').textContent = unassigned;
+            document.getElementById('active-stations').textContent = activeStations;
+        }
+
+        // Import/Export
+        function importRoster() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv,.txt';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = (event) => {
+                    const text = event.target.result;
+                    const lines = text.split('\n');
+                    
+                    lines.forEach(line => {
+                        const parts = line.trim().split(',');
+                        if (parts.length >= 2) {
+                            const name = parts[0].trim();
+                            const group = parseInt(parts[1].trim()) || 1;
+                            
+                            if (name) {
+                                athletes.push({
+                                    id: Date.now() + Math.random(),
+                                    name: name,
+                                    group: group
+                                });
+                            }
+                        }
+                    });
+                    
+                    updateAthleteList();
+                    updateGroupFilter();
+                    updateGroupSelectors();
+                    updateStats();
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function exportRoster() {
+            let csv = 'Name,Group\n';
+            athletes.forEach(athlete => {
+                csv += `${athlete.name},${athlete.group}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${teams[currentTeamId].name.replace(/\s+/g, '_')}_roster.csv`;
+            a.click();
+        }
+
+        // Save/Load
+        function saveTeams() {
+            localStorage.setItem('allTeams', JSON.stringify(teams));
+        }
+
+        function loadTeams() {
+            const saved = localStorage.getItem('allTeams');
+            if (saved) {
+                teams = JSON.parse(saved);
+                
+                // Migrate old 'racks' to 'weightroom'
+                Object.keys(teams).forEach(teamId => {
+                    if (teams[teamId].workoutType === 'racks') {
+                        teams[teamId].workoutType = 'weightroom';
+                    }
+                    // Ensure workout type exists
+                    if (!teams[teamId].workoutType) {
+                        teams[teamId].workoutType = 'weightroom';
+                    }
+                });
+                
+                // Save migrated data
+                saveTeams();
+            }
+        }
+
+        function saveAssignments() {
+            saveCurrentTeam();
+            alert('Assignments saved!');
+        }
+
+        function proceedToWorkout() {
+            const unassigned = athletes.filter(a => {
+                return !Object.values(stationAssignments).some(station => station.includes(a.id));
+            }).length;
+
+            if (unassigned > 0) {
+                if (!confirm(`${unassigned} athletes are unassigned. Continue anyway?`)) {
+                    return;
+                }
+            }
+
+            saveAssignments();
+            
+            const data = {
+                teamName: teams[currentTeamId].name,
+                workoutType: currentWorkoutType,
+                athletes: athletes,
+                assignments: stationAssignments
+            };
+            
+            localStorage.setItem('currentWorkoutData', JSON.stringify(data));
+            
+            alert('Proceeding to workout timer (timer to be built next)');
+            // window.open('workout-timer.html', '_blank');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initialize();
+        });
+    </script>
+</body>
+</html>
